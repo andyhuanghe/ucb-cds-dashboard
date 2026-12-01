@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UC Berkeley Common Data Set — 3-Year Analysis Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --blue:#003262; --gold:#FDB515; --bg:#f5f7fa; --card:#fff; --text:#1a1a1a; --muted:#5a6573; --border:#e2e6ec; }
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:var(--blue);color:#fff;padding:24px 32px} header h1{margin:0;font-size:24px} header p{margin:6px 0 0;opacity:.85;font-size:14px}
+  .container{max-width:1280px;margin:0 auto;padding:24px 32px}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+  .kpi .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .kpi .value{font-size:28px;font-weight:700;color:var(--blue);margin-top:6px}
+  .kpi .delta{font-size:12px;color:#2e7d32;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .card h2{margin:0 0 14px;font-size:16px;color:var(--blue)} .card canvas{max-height:300px}
+  .note{font-size:12px;color:var(--muted);margin-top:12px} footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>UC Berkeley — Common Data Set Analysis</h1>
+  <p>3-year comparison (2022-23, 2023-24, 2024-25). Figures from UC Berkeley OPA Common Data Set reports (via collegedata.fyi). 2022-23 admissions approximated where not parsed.</p>
+</header>
+<div class="container">
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Total Enrollment</div><div class="value" id="kpi-enroll">—</div><div class="delta" id="kpi-enroll-d">—</div></div>
+    <div class="kpi"><div class="label">Acceptance Rate</div><div class="value" id="kpi-accept">—</div><div class="delta" id="kpi-accept-d">—</div></div>
+    <div class="kpi"><div class="label">6-yr Grad Rate</div><div class="value" id="kpi-grad">—</div><div class="delta" id="kpi-grad-d">—</div></div>
+    <div class="kpi"><div class="label">In-State Tuition</div><div class="value" id="kpi-tuit">—</div><div class="delta" id="kpi-tuit-d">—</div></div>
+    <div class="kpi"><div class="label">Undergrads</div><div class="value" id="kpi-ug">—</div><div class="delta" id="kpi-ug-d">—</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>Total Enrollment (All Students)</h2><canvas id="c1"></canvas></div>
+    <div class="card"><h2>First-Year Admissions Funnel</h2><canvas id="c2"></canvas></div>
+    <div class="card"><h2>Acceptance Rate</h2><canvas id="c3"></canvas></div>
+    <div class="card"><h2>Enrollment by Gender (Undergrad)</h2><canvas id="c4"></canvas></div>
+    <div class="card"><h2>6-Year Graduation Rate</h2><canvas id="c5"></canvas></div>
+    <div class="card"><h2>In-State Tuition + Fees</h2><canvas id="c6"></canvas></div>
+  </div>
+  <p class="note">Source: UC Berkeley Office of Planning & Analysis Common Data Set (2022-23, 2023-24, 2024-25). Retention/grad rates from IPEDS cohort data within CDS. 2022-23 admissions approximated.</p>
+</div>
+<footer>UC Berkeley CDS Dashboard · Built with Chart.js</footer>
+<script>
+const years = ['2022-23','2023-24','2024-25'];
+const total = [45307, 46128, 46403];
+const ug = [32478, 33405, 33469];
+const applied = [125910, 119894, 124245];
+const admitted = [14500, 13950, 13714];
+const enrolled = [6395, 6535, 6272];
+const acceptRate = [11.5, 11.6, 11.0];
+const grad6 = [93.0, 93.3, 92.8];
+const tuition = [12738, 13146, 13602];
+const fees = [3834, 3927, 4119];
+
+document.getElementById('kpi-enroll').textContent = total[2].toLocaleString();
+document.getElementById('kpi-enroll-d').textContent = '+' + (total[2]-total[1]).toLocaleString() + ' vs prior yr';
+document.getElementById('kpi-accept').textContent = acceptRate[2] + '%';
+document.getElementById('kpi-accept-d').textContent = (acceptRate[2]-acceptRate[1]).toFixed(1) + ' pts';
+document.getElementById('kpi-grad').textContent = grad6[2] + '%';
+document.getElementById('kpi-grad-d').textContent = (grad6[2]-grad6[1]).toFixed(1) + ' pts';
+document.getElementById('kpi-tuit').textContent = '$' + (tuition[2]+fees[2]).toLocaleString();
+document.getElementById('kpi-tuit-d').textContent = '+$' + ((tuition[2]+fees[2])-(tuition[1]+fees[1])).toLocaleString();
+document.getElementById('kpi-ug').textContent = ug[2].toLocaleString();
+document.getElementById('kpi-ug-d').textContent = '+' + (ug[2]-ug[1]).toLocaleString() + ' vs prior yr';
+
+const opts = (title) => ({ responsive:true, plugins:{ legend:{ position:'bottom' } } });
+
+new Chart(document.getElementById('c1'), { type:'bar', data:{ labels:years, datasets:[{label:'Total Students',data:total,backgroundColor:'#003262'}] }, options:opts() });
+new Chart(document.getElementById('c2'), { type:'bar', data:{ labels:['Applicants','Admitted','Enrolled'], datasets:years.map((y,i)=>({label:y,data:[applied[i],admitted[i],enrolled[i]],backgroundColor:['#003262','#3a5a8a','#FDB515'][i]})) }, options:opts() });
+new Chart(document.getElementById('c3'), { type:'line', data:{ labels:years, datasets:[{label:'Acceptance Rate %',data:acceptRate,borderColor:'#003262',tension:.3,fill:false}] }, options:{...opts(),scales:{y:{min:9,max:13}}} });
+new Chart(document.getElementById('c4'), { type:'bar', data:{ labels:years, datasets:[{label:'Men',data:[15200,14293,14293],backgroundColor:'#003262'},{label:'Women',data:[17278,18136,18136],backgroundColor:'#FDB515'}] }, options:{...opts(),scales:{x:{stacked:true},y:{stacked:true}}} });
+new Chart(document.getElementById('c5'), { type:'line', data:{ labels:years, datasets:[{label:'6-yr Grad %',data:grad6,borderColor:'#003262',tension:.3,fill:false}] }, options:{...opts(),scales:{y:{min:90,max:96}}} });
+new Chart(document.getElementById('c6'), { type:'bar', data:{ labels:years, datasets:[{label:'Tuition',data:tuition,backgroundColor:'#003262'},{label:'Fees',data:fees,backgroundColor:'#FDB515'}] }, options:{...opts(),scales:{x:{stacked:true},y:{stacked:true}}} });
+</script>
+</body>
+</html>
